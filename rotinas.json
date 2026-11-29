@@ -49,9 +49,8 @@
         "node scripts/audit-pdf-vs-json.mjs",
         "node scripts/audit-p02-vs-anexo3a.mjs"
       ],
-      "horarios_utc": [
-        "06:00"
-      ],
+      "horarios_utc": [],
+      "_aposentada": "29/11/2026 (supabase-so-vm): lia a nuvem pausada; passou ao PC (tarefa Plat-Auditoria-VM, le a VM, 382/382)",
       "inicio": "2026-10-18",
       "_origem": "migrada 17/10/2026 de innovasphere-platform/.github/workflows/daily-audit.yml (divergência avisa pelo ntfy da central, sem issue) (Actions privado bloqueado por cobrança)"
     },
@@ -99,9 +98,8 @@
         "SEND_TO=group node scripts/digest-comunicado-pdf.mjs time latest",
         "[ -n \"$NO_SEND\" ] || curl -fsS -o /dev/null -X POST \"https://api.supabase.com/v1/projects/bfxhygqswyroswfimlvv/database/query\" -H \"Authorization: Bearer $SUPABASE_MANAGEMENT_PAT\" -H \"Content-Type: application/json\" -d \"{\\\"query\\\":\\\"update innovasphere_data set value = jsonb_set(value,'{aprovado}','false') where key='comms_comunicado_config'\\\"}\""
       ],
-      "horarios_utc": [
-        "12:00"
-      ],
+      "horarios_utc": [],
+      "_aposentada": "29/11/2026 (supabase-so-vm): lia a nuvem pausada e envia a grupos; religar so com porta VM, central de WhatsApp e PEM-01. Codigo mantido",
       "inicio": "2026-10-18",
       "dias_semana": [
         5
@@ -271,9 +269,8 @@
         "echo '* -text' >> .git/info/attributes && git add -A supabase/_estado-vivo/funcoes && if git diff --cached --quiet; then echo \"sem mudança\"; else N=$(git diff --cached --name-only | wc -l); git -c user.name=\"retrato-funcoes[bot]\" -c user.email=\"central@innconta.com.br\" commit -q -m \"[skip ci] chore(estado-vivo): retrato das funções — ${N} arquivo(s) mudaram\" && git pull --rebase -q origin main && git push -q; fi",
         "N=$(sed -n \"s/^com_segredo=//p\" \"$GITHUB_OUTPUT\" 2>/dev/null | tail -1); L=$(sed -n \"s/^lista_segredo=//p\" \"$GITHUB_OUTPUT\" 2>/dev/null | tail -1); if [ -n \"$N\" ] && [ \"$N\" != \"0\" ] && [ -n \"$RESEND_API_KEY\" ]; then curl -sf -X POST https://api.resend.com/emails -H \"Authorization: Bearer $RESEND_API_KEY\" -H \"Content-Type: application/json\" -d \"$(jq -n --arg n \"$N\" --arg l \"$L\" '{from:\"noreply@innovasphere.ia.br\",to:[\"central@innconta.com.br\"],subject:(\"[ALERTA] \"+$n+\" função(ões) da plataforma com segredo literal no corpo\"),text:(\"O que quebrou: segredo chumbado no corpo de função (deveria ler do vault).\nValor observado: \"+$n+\" função(ões): \"+$l+\"\nAção: mover o valor para o cofre + vault e trocar o literal. O retrato já gravou mascarado.\")}')\" >/dev/null; fi"
       ],
-      "horarios_utc": [
-        "06:30"
-      ],
+      "horarios_utc": [],
+      "_aposentada": "29/11/2026 (supabase-so-vm): lia a nuvem pausada; passou ao PC (tarefa Plat-Retrato-Funcoes-VM, ramo retrato-funcoes)",
       "dias_semana": [
         0
       ],
