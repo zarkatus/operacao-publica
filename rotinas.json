@@ -117,9 +117,8 @@
         "printf \"SUPABASE_URL=%s\nSUPABASE_SERVICE_ROLE_KEY=%s\nSUPABASE_MANAGEMENT_PAT=%s\nRESEND_API_KEY=%s\n\" \"$SUPABASE_URL\" \"$SUPABASE_SERVICE_ROLE_KEY\" \"$SUPABASE_MANAGEMENT_PAT\" \"$RESEND_API_KEY\" > .env.local",
         "node scripts/rdo-guia-er-pdf.mjs"
       ],
-      "horarios_utc": [
-        "11:00"
-      ],
+      "horarios_utc": [],
+      "_aposentada": "29/11/2026 (supabase-so-vm, ordem COORD): lia a nuvem pausada e desde 16/11 marcava sucesso sem entregar o guia. Volta: horarios_utc [\"11:00\"] depois de o script ler e enviar pela VM e reprovar quando o envio falhar",
       "inicio": "2026-10-18",
       "dias_semana": [
         0
