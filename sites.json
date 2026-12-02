@@ -239,22 +239,26 @@
    "repo": "pwa-clientes-picarrashills",
    "ramo": "main",
    "etapas": [
-    "sh scripts/montar_publicar.sh {dir}"
+    "sh scripts/montar_publicar.sh {dir}",
+    "pip install -q playwright==1.62.0 && python3 -m playwright install --with-deps chromium >/dev/null && python3 scripts/portoes/portoes.py rodar ."
    ],
    "saida": ".publicar",
    "projeto": "pwapicarrashills",
-   "ramo_cf": "main"
+   "ramo_cf": "main",
+   "url_no_ar": "https://app.picarrashills.com.br"
   },
   {
    "repo": "carteira-inncorporate",
    "ramo": "main",
    "etapas": [
-    "! grep -R -E \"rpc\\('(fn_plat_lfa_orcamento|fn_plat_doc_list|fn_plat_licenca_list|fn_plat_condicionantes_list|fn_plat_sorteios_list|fn_plat_governanca|fn_plat_fornecedor_list|fn_plat_disciplina_list|fn_plat_kanban_list|fn_plat_empreendimento_get)'|innovasphere_data|InnovaSphere\" dist/index.html dist/js/nucleo.js dist/css dist/js/imp/lfa-cockpit.js"
+    "! grep -R -E \"rpc\\('(fn_plat_lfa_orcamento|fn_plat_doc_list|fn_plat_licenca_list|fn_plat_condicionantes_list|fn_plat_sorteios_list|fn_plat_governanca|fn_plat_fornecedor_list|fn_plat_disciplina_list|fn_plat_kanban_list|fn_plat_empreendimento_get)'|innovasphere_data|InnovaSphere\" dist/index.html dist/js/nucleo.js dist/css dist/js/imp/lfa-cockpit.js",
+    "pip install -q playwright==1.62.0 && python3 -m playwright install --with-deps chromium >/dev/null && python3 scripts/portoes/portoes.py rodar ."
    ],
    "saida": "dist",
    "projeto": "carteira-inncorporate",
    "ramo_cf": "main",
-   "_nota": "trava = a do deploy.yml do repo (nada de obra no que vai ao ar)"
+   "_nota": "trava = a do deploy.yml do repo (nada de obra no que vai ao ar)",
+   "url_no_ar": "https://excel.inncorporate.com.br"
   },
   {
    "id": "ces-reuniao",

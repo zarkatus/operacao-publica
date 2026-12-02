@@ -24,10 +24,24 @@ def _baixar(url, timeout=30):
         return r.read()
 
 
+# Ofuscação de e-mail da borda (Email Address Obfuscation): o e-mail vira data-cfemail (hex, XOR com o 1º byte)
+# e entra um script email-decode. Desfazemos para comparar com o montado (cicatriz 02/12: termos/privacidade do PWA PH).
+CFMAIL_TX = re.compile(rb'<(a|span)\b[^>]*class="__cf_email__"[^>]*data-cfemail="([0-9a-fA-F]+)"[^>]*>\[email&#160;protected\]</\1>')
+CFMAIL_HREF = re.compile(rb'href="/cdn-cgi/l/email-protection#([0-9a-fA-F]+)"')
+CFMAIL_JS = re.compile(rb'<script data-cfasync="false" src="/cdn-cgi/scripts/[^"]+/cloudflare-static/email-decode\.min\.js"></script>')
+
+
+def _cfmail(h):
+    x = bytes.fromhex(h.decode()); return bytes(c ^ x[0] for c in x[1:])
+
+
 def _norm(rel, b):
     if rel.lower().endswith(('.html', '.htm')):
         for rx in INJ:
             b = rx.sub(b'', b)
+        b = CFMAIL_JS.sub(b'', b)
+        b = CFMAIL_TX.sub(lambda m: _cfmail(m.group(2)), b)
+        b = CFMAIL_HREF.sub(lambda m: b'href="mailto:' + _cfmail(m.group(1)) + b'"', b)
     return hashlib.sha256(b).hexdigest()
 
 
