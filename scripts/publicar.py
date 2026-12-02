@@ -194,8 +194,24 @@ def publicar(site, sha, env, tmp, pub=None):
                d, e, log, timeout=900)
     if rc:
         raise Falha(f"wrangler rc={rc}", cauda(log))
+    conferir_no_ar(site, saida, got)
     RELATORIOS[chave(site)] = unidades_nao_atuais(d, site)   # lido do artefato, só com wrangler ok
     return got, n
+
+
+def conferir_no_ar(site, saida, got):
+    """P6 'publicou mesmo' (fio portoes-produtos-digitais, cicatriz 02/12: deploy estourou o tempo e não publicou, e todos
+    acharam que estava no ar). Só para site com `url_no_ar` no sites.json: o que a URL serve tem de ser byte a byte o que
+    foi montado deste commit. Falha = Falha (não grava como publicado; o próximo ciclo tenta de novo e a central é avisada)."""
+    base = site.get("url_no_ar")
+    if not base:
+        return
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import portoes_publicou
+    r = portoes_publicou.conferir(saida, base, sha=got, tentativas=6, espera=10)
+    if not r["ok"]:
+        raise Falha(f"P6 publicou-mesmo: {r['medido']}", " | ".join(r["achados"][:8]))
+    print(f"  P6 publicou-mesmo: {r['medido']} ({base})")
 
 
 def publicar_multi_ciclo(s, k, estado):
