@@ -4,7 +4,9 @@
   {
    "repo": "maestrale-site",
    "ramo": "main",
-   "etapas": ["sh scripts/montar_publicar.sh {dir}"],
+   "etapas": [
+    "sh scripts/montar_publicar.sh {dir}"
+   ],
    "saida": ".publicar",
    "projeto": "maestrale",
    "ramo_cf": "main"
@@ -194,12 +196,14 @@
    "repo": "crm-picarras-hills",
    "ramo": "main",
    "etapas": [
+    "pip install -q playwright==1.62.0 && python3 -m playwright install --with-deps chromium >/dev/null && python3 scripts/portoes/portoes.py rodar .",
     "python3 scripts/checar_icones.py dist manifest.json",
     "rm -rf .publicar && cp -r dist .publicar && node scripts/strip_comentarios_html.mjs .publicar"
    ],
    "saida": ".publicar",
    "projeto": "crm-picarras-hills",
-   "ramo_cf": "main"
+   "ramo_cf": "main",
+   "url_no_ar": "https://crm.picarrashills.com.br"
   },
   {
    "repo": "app-picarrashills",
