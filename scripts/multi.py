@@ -9,6 +9,9 @@ Convencao (zero codigo por site, PGA-01):
   sites/_raiz/      -> https://<sufixo>/                  projeto Pages <projeto_raiz>
   sites/<label>/    -> https://<label>.<sufixo>/          projeto Pages <prefixo_projeto><label>
   aposentados.txt   -> um label por linha: o site sai do ar (pagina "retirada", noindex), reversivel
+  redirecionados.json -> {"<label>": "https://<projeto>.pages.dev"}: o host do label passa a responder 301 para o destino,
+                       preservando caminho e query (`_redirects` gerado AQUI; a pasta do label e ignorada). So destino https em
+                       *.pages.dev (nunca redirecionamento aberto). Reversivel: tirar a linha. aposentados.txt vence.
 Por label, e de forma idempotente: checa (checar_pasta_site, trava de verdade) -> garante o projeto Pages ->
 publica se o ultimo commit que tocou a pasta mudou -> garante o dominio personalizado -> garante o CNAME na zona.
 Um label que reprova NAO derruba os outros. Nada aqui apaga: projeto, dominio e DNS so sao criados.
@@ -32,8 +35,9 @@ VERSAO = 4   # sobe quando a logica muda: o cache de "em dia" do publicar.py e d
 LIMITE_PROJETOS = 95      # TTO-01: 100 projetos Pages por conta (plano gratis); para a 95
 LIMITE_POR_REPO = 30      # projetos Pages que UM repo multi pode ter (pacto95.json declara 30; aqui e aplicado, falha fechada)
 TETO_CICLO_S = 1500       # um ciclo nao passa de 25 min: o resto fica para o proximo (o job do Actions tem 30)
-MSG_PUB, MSG_RET = "publicar-sites", "retirado"   # vai no commit-message do deploy: ativo x retirado entram na comparacao
+MSG_PUB, MSG_RET, MSG_RED = "publicar-sites", "retirado", "redirecionado"   # vai no commit-message do deploy: ativo x retirado entram na comparacao
 _PROJ = re.compile(r"^[a-z0-9][a-z0-9-]{0,57}$")
+_DESTINO = re.compile(r"^https://[a-z0-9][a-z0-9-]{0,57}\.pages\.dev$")   # lista de permissao (PAR-01a): so Pages, sem caminho, sem curinga
 REPETE_FALHA_S = 1800     # label que falhou volta a ser tentado depois de 30 min (falha passageira), sem reavisar
 BASE_HEADERS = ("/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n"
                 "  Content-Security-Policy: frame-ancestors 'self'\n/_versao.txt\n  Cache-Control: no-store\n")
@@ -178,14 +182,17 @@ def garantir_dns(c, site, host, alvo):
     return "criado"
 
 
-def montar(origem, destino, label, commit, retirado):
+def montar(origem, destino, label, commit, retirado, redirecionar=None):
     """Copia so o que pode ir ao ar (sem dotfiles, .md, .sql) + cabecalhos-base + _versao.txt."""
     destino = pathlib.Path(destino)
     if destino.exists():
         shutil.rmtree(destino)
     destino.mkdir(parents=True)
     extra = ""
-    if retirado:
+    if redirecionar:
+        (destino / "_redirects").write_text(f"/* {redirecionar}/:splat 301\n", encoding="utf-8")
+        extra = "/*\n  X-Robots-Tag: noindex\n"
+    elif retirado:
         (destino / "index.html").write_text(STUB, encoding="utf-8")
         extra = "/*\n  X-Robots-Tag: noindex\n"
     else:
@@ -225,13 +232,33 @@ def ler_aposentados(d):
     return out
 
 
-def um_label(c, site, d, tmp, label, retirado, log):
+def ler_redirecionados(d, log=None):
+    """-> {label: destino}. Entrada invalida (label ou destino fora da regra) e ignorada com aviso: nunca vira redirecionamento."""
+    arq = pathlib.Path(d) / "redirecionados.json"
+    if not arq.is_file() or arq.is_symlink():
+        return {}
+    try:
+        bruto = json.loads(arq.read_text(encoding="utf-8"))
+    except ValueError:
+        return {}
+    out = {}
+    if isinstance(bruto, dict):
+        for k, v in bruto.items():
+            dest = str(v).strip().rstrip("/")
+            if isinstance(k, str) and regra.rotulo_valido(k) and _DESTINO.match(dest):
+                out[k] = dest
+    return out
+
+
+def um_label(c, site, d, tmp, label, retirado, log, redirecionar=None):
     if label != site.get("raiz", "_raiz") and not regra.rotulo_valido(label):   # vale p/ pasta E para aposentados.txt
         raise Falha(f"nome invalido: {label[:30]!r} (so letras minusculas, numeros e hifen, 1 a 30)")
     host, projeto = host_de(site, label), projeto_de(site, label)
     pasta = pathlib.Path(d) / site["pasta"] / label
     if retirado:
         commit = ultimo_commit(d, "aposentados.txt")
+    elif redirecionar:
+        commit = ultimo_commit(d, "redirecionados.json")
     else:
         erros, _ = regra.checar(pasta, label if label != site.get("raiz", "_raiz") else "raiz")
         if erros:
@@ -240,12 +267,12 @@ def um_label(c, site, d, tmp, label, retirado, log):
     if not commit:
         raise Falha("sem commit para a pasta (historico incompleto)")
     alvo = garantir_projeto(c, site, projeto)
-    msg = MSG_RET if retirado else MSG_PUB
+    msg = MSG_RET if retirado else (MSG_RED if redirecionar else MSG_PUB)
     pub, pub_msg = ultimo_deploy(c, projeto)
     acao = "em dia"
     if pub != commit or pub_msg != msg or c["forcar"]:
         saida = pathlib.Path(tmp) / "w" / "out"
-        montar(pasta, saida, label, commit, retirado)
+        montar(pasta, saida, label, commit, retirado, redirecionar)
         rc = c["rodar"](["npx", "--yes", "wrangler@3", "pages", "deploy", "out", f"--project-name={projeto}",
                          "--branch=main", f"--commit-hash={commit}", f"--commit-message={msg}",
                          "--commit-dirty=true"], pathlib.Path(tmp) / "w",
@@ -273,7 +300,8 @@ def rodar(site, env, tmp, c):
     raiz_sites = d / site["pasta"]
     labels = sorted(p.name for p in raiz_sites.iterdir() if p.is_dir()) if raiz_sites.is_dir() else []
     aposentados = ler_aposentados(d)
-    todos = sorted(set(labels) | set(aposentados))
+    redirecionados = ler_redirecionados(d)
+    todos = sorted(set(labels) | set(aposentados) | set(redirecionados))
     linhas, novas, pendentes = [], [], []
     t0 = time.time()
     for label in todos:
@@ -287,9 +315,10 @@ def rodar(site, env, tmp, c):
             linhas.append(f"{k}: pasta '{label}' ignorada (so '{site.get('raiz', '_raiz')}' pode comecar com _)")
             continue
         try:
-            acao, commit, nota = um_label(c, site, d, tmp, label, retirado, log)
+            red = None if retirado else redirecionados.get(label)
+            acao, commit, nota = um_label(c, site, d, tmp, label, retirado, log, red)
             c["estado"].pop(k, None)
-            linhas.append(f"{k}: {acao}{' (retirado)' if retirado else ''} {commit[:7]} · {nota} · {host_de(site, label)}")
+            linhas.append(f"{k}: {acao}{' (retirado)' if retirado else (' (redirecionado)' if red else '')} {commit[:7]} · {nota} · {host_de(site, label)}")
         except Exception as ex:  # um label ruim (ou timeout) nunca derruba os outros
             curto = getattr(ex, "curto", type(ex).__name__)
             detalhe = getattr(ex, "detalhe", str(ex))
