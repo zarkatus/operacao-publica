@@ -13,7 +13,7 @@
    "projeto_supabase": "bfxhygqswyroswfimlvv",
    "segredo_pat": "PLAT_SUPABASE_MANAGEMENT_PAT",
    "base_sha": "b79f56e897770991a1340e51771c5c1024a8eab1",
-   "_nota": "Edge Functions da plataforma: só as tocadas desde o último commit publicado (estado no cache; base_sha = último deploy do Actions privado, 17/10/2026)",
+   "_nota": "Edge Functions da plataforma: só as tocadas desde o último commit publicado (estado no cache; base_sha = último deploy do Actions privado, 17/10/2026). NÃO religar: desde 08/12/2026 o merge na main é publicado por rotina própria fora deste repositório (innovasphere-platform, infra/edge-publicar).",
    "_desligado": "16/11/2026, CVO: 'desligue imediatamente, não quero Supabase neste processo'. Push na main do innovasphere-platform não publica mais Edge Functions no Supabase nuvem. Religar = devolver este bloco à lista 'sites' do sites.json."
   }
  ]
