@@ -20,6 +20,14 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      # SUP-01 (09/12/2026): a memoria do ultimo aviso saiu do Supabase (ic_aviso_log); fica num arquivo restaurado/salvo
+      # pelo cache do Actions (chave nova a cada execucao; restaura a mais recente). Sem cache = avisa uma vez o que esta aberto.
+      - name: Restaurar a memoria do ultimo aviso
+        uses: actions/cache/restore@v4
+        with:
+          path: .vigia-estado
+          key: vigia-valida-estado-${{ github.run_id }}
+          restore-keys: vigia-valida-estado-
       - name: Rodar a rotina (log mudo; falha vai à central técnica)
         env:
           DEPLOY_KEYS: ${{ secrets.DEPLOY_KEYS }}
@@ -28,4 +36,11 @@ jobs:
           SB_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           QA_FLAG: ${{ github.event.inputs.qa == 'true' && '--qa' || '' }}
+          VIGIA_ESTADO: ${{ github.workspace }}/.vigia-estado
         run: python3 scripts/rodar_rotina.py vigia-valida
+      - name: Salvar a memoria do ultimo aviso
+        if: ${{ !cancelled() && hashFiles('.vigia-estado/*.json') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .vigia-estado
+          key: vigia-valida-estado-${{ github.run_id }}
