@@ -251,16 +251,34 @@ def publicar_multi_ciclo(s, k, estado):
 
 
 def avisar_central(texto, titulo="publicar-sites falhou", tag="warning"):
+    """Envia à central técnica (ntfy). Devolve o RECIBO (id da mensagem que o ntfy devolve) ou None. I4 (09/12/2026):
+    o recibo é conferido lendo o tópico de volta (confirmar_recibo) e vai ao log só como id, nunca o tópico."""
     topico = SEG.get("NTFY_TOPICO")
     if not topico:
-        return
+        return None
     req = urllib.request.Request(f"https://ntfy.sh/{topico}", data=texto[:3800].encode("utf-8"),
                                  headers={"Title": f"operacao-publica: {titulo}", "Priority": "4",
                                           "Tags": tag})
     try:
-        urllib.request.urlopen(req, timeout=20).read()
+        rid = json.loads(urllib.request.urlopen(req, timeout=20).read().decode("utf-8")).get("id")
     except Exception as ex:  # aviso nunca derruba o ciclo
         print(f"aviso à central falhou: {type(ex).__name__}")
+        return None
+    print(f"aviso à central enviado, recibo ntfy id={rid}")
+    return rid
+
+
+def confirmar_recibo(rid, janela="15m"):
+    """Lê o tópico de volta (poll) e diz se a mensagem de id `rid` está lá: entrega observada, não suposta."""
+    topico = SEG.get("NTFY_TOPICO")
+    if not topico or not rid:
+        return False
+    try:
+        corpo = urllib.request.urlopen(f"https://ntfy.sh/{topico}/json?poll=1&since={janela}", timeout=20).read().decode("utf-8")
+        return any(json.loads(l).get("id") == rid for l in corpo.splitlines() if l.strip().startswith("{"))
+    except Exception as ex:
+        print(f"leitura do recibo falhou: {type(ex).__name__}")
+        return False
 
 
 def unidades_nao_atuais(d, site):
