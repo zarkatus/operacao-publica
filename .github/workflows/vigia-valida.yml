@@ -1,0 +1,31 @@
+# Vigia diário da Valida Auditoria (08/12/2026). Código em zarkatus/innconta-site (scripts/vigia_valida/); roda aqui
+# (repo público, Actions grátis). Disparo 12:15 UTC pelo agendador em corrente do publicar-sites (rotinas.json).
+name: Vigia da Valida
+run-name: "Vigia da Valida${{ github.event.inputs.qa == 'true' && ' (qa ensaio)' || '' }}"
+on:
+  workflow_dispatch:
+    inputs:
+      qa:
+        description: 'true = prova (canal vigia_valida_qa)'
+        required: false
+        default: 'false'
+permissions:
+  contents: read
+concurrency:
+  group: vigia-valida
+  cancel-in-progress: false
+jobs:
+  vigiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rodar a rotina (log mudo; falha vai à central técnica)
+        env:
+          DEPLOY_KEYS: ${{ secrets.DEPLOY_KEYS }}
+          NTFY_TOPICO: ${{ secrets.NTFY_TOPICO }}
+          SB_URL: ${{ secrets.SUPABASE_URL }}
+          SB_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          QA_FLAG: ${{ github.event.inputs.qa == 'true' && '--qa' || '' }}
+        run: python3 scripts/rodar_rotina.py vigia-valida

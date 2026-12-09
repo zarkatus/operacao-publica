@@ -16,6 +16,20 @@
         "11:30"
       ]
     },
+    "vigia-valida": {
+      "repo": "innconta-site",
+      "ramo": "main",
+      "workflow": "vigia-valida.yml",
+      "timeout_s": 600,
+      "comandos": [
+        "python3 scripts/vigia_valida/vigia_valida.py --teste",
+        "python3 scripts/vigia_valida/vigia_valida.py $QA_FLAG"
+      ],
+      "horarios_utc": [
+        "12:15"
+      ],
+      "_nota": "08/12/2026 (fio valida-jornada-usuario, A6): envios da Valida parados, recusados, com erro ou devolvidos; e-mail a central so com achado novo"
+    },
     "ensaio-supabase": {
       "workflow": "ensaio-supabase.yml",
       "horarios_utc": [
