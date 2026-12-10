@@ -30,6 +30,25 @@
       ],
       "_nota": "08/12/2026 (fio valida-jornada-usuario, A6): envios da Valida parados, recusados, com erro ou devolvidos; e-mail a central so com achado novo"
     },
+    "vigia-pastas": {
+      "repo": "innconta-site",
+      "ramo": "main",
+      "workflow": "vigia-pastas.yml",
+      "timeout_s": 600,
+      "esparso": [
+        "dados",
+        "scripts/vigia_pastas",
+        "redes/lib"
+      ],
+      "comandos": [
+        "python3 scripts/vigia_pastas/vigia_pastas.py --teste",
+        "python3 scripts/vigia_pastas/vigia_pastas.py"
+      ],
+      "horarios_utc": [
+        "11:45"
+      ],
+      "_nota": "10/12/2026 (1210-70): substitui o workflow agendado do repo privado, desligado em 09/12; nome de pasta do banco x site, aviso a central so com divergencia"
+    },
     "ensaio-supabase": {
       "workflow": "ensaio-supabase.yml",
       "horarios_utc": [
