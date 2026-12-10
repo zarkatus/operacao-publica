@@ -1,0 +1,25 @@
+# Vigia de pastas (10/12/2026, 1210-70). Código em zarkatus/innconta-site (scripts/vigia_pastas/); roda aqui
+# (repo público, Actions grátis). Disparo 11:45 UTC pelo agendador em corrente do publicar-sites (rotinas.json).
+name: Vigia de pastas
+run-name: "Vigia de pastas"
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: vigia-pastas
+  cancel-in-progress: false
+jobs:
+  vigiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rodar a rotina (log mudo; falha vai à central técnica)
+        env:
+          DEPLOY_KEYS: ${{ secrets.DEPLOY_KEYS }}
+          NTFY_TOPICO: ${{ secrets.NTFY_TOPICO }}
+          SB_URL: ${{ secrets.SUPABASE_URL }}
+          SB_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: python3 scripts/rodar_rotina.py vigia-pastas
