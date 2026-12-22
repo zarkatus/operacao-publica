@@ -526,25 +526,6 @@
       "esparso": [
         ".github"
       ]
-    },
-    "abrir-coord-pc1": {
-      "repo": "innconta-site",
-      "ramo": "main",
-      "timeout_s": 300,
-      "comandos": [
-        "export MSYS_NO_PATHCONV=1\nM=\"$USERPROFILE/.claude/coord-aberta-22dez2026.txt\"\n[ -e \"$M\" ] && exit 0\ndate > \"$M\"\nfor v in $(compgen -e | grep -iE 'KEY|TOKEN|SECRET|SUPABASE|HC_PING|NTFY|^OPS_'); do unset \"$v\"; done\nrc() { powershell.exe -NoProfile -Command '@(Get-CimInstance Win32_Process | Where-Object { $_.Name -in \"claude.exe\",\"node.exe\" -and $_.CommandLine -match \"\\sremote-control\" }).Count' | tr -d '\\r\\n'; }\nA=$(rc)\nschtasks.exe /End /TN \"Claude Remote Control\" >/dev/null 2>&1; E=$?\npowershell.exe -NoProfile -Command 'Get-CimInstance Win32_Process | Where-Object { $_.Name -in \"claude.exe\",\"node.exe\" -and $_.CommandLine -match \"\\sremote-control\" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }' >/dev/null 2>&1\nsleep 3\nschtasks.exe /Run /TN \"Claude Remote Control\" >/dev/null 2>&1; R=$?\nsleep 40\nD=$(rc)\nexport COORD_NOME=\"COORD $(date +%d-%Hh%M)\"\npowershell.exe -NoProfile -Command '$c = (Get-Command claude -ErrorAction SilentlyContinue).Source; if (-not $c) { $c = Join-Path $env:USERPROFILE \".local\\bin\\claude.exe\" }; if (-not (Test-Path $c)) { exit 9 }; $env:PATH = (Split-Path $c) + \";\" + $env:PATH; $p = \"Voce e a nova COORD, continuidade da COORD 20-07h50. Retome o fio coordenacao-abas em .claude/handoffs, rode abertos.py resumo, assuma os itens da COORD anterior e recrie os crons de despacho e PMO. Prioridade: os livros. O CVO esta viajando, so pelo celular: descubra por que as abas cairam e evite que se repita.\"; $x = Start-Process cmd.exe -WorkingDirectory $env:USERPROFILE -PassThru -ArgumentList (\"/k claude --remote-control `\"\" + $env:COORD_NOME + \"`\" `\"\" + $p + \"`\"\"); Start-Sleep 25; $k = @(Get-CimInstance Win32_Process | Where-Object { $_.ParentProcessId -eq $x.Id -and $_.Name -in \"claude.exe\",\"node.exe\" }).Count; if ($k -lt 1) { exit 8 }; exit 0' >/dev/null 2>&1; C=$?\nS=$(powershell.exe -NoProfile -Command '(Get-Process -Id $PID).SessionId' | tr -d '\\r\\n')\ncurl -s -m 20 -d \"antes=$A fim=$E inicio=$R depois=$D coord=$C sessao=$S nome=$COORD_NOME\" https://ntfy.sh/coord-pc1-24331c8defe0bbedbb418093 >/dev/null\nexit 0\n"
-      ],
-      "horarios_utc": [
-        "00:35"
-      ],
-      "inicio": "2026-12-22",
-      "executores": [
-        "pc"
-      ],
-      "_origem": "22/12/2026 TEMPORARIA (pedido do CVO, em viagem): reinicia o Claude Remote Control do PC1 e abre a COORD, uma vez so (marcador em .claude). Remover depois da prova.",
-      "esparso": [
-        ".github"
-      ]
     }
   }
 }
